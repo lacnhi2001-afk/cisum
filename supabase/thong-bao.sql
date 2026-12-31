@@ -35,7 +35,7 @@ create or replace function public.cisum_ping() returns trigger language plpgsql 
 begin
   begin
     perform net.http_post(url := 'https://xzvzccxunrkwcqzprhet.supabase.co/functions/v1/cisum-notify',
-      body := jsonb_build_object('id', new.id), headers := '{"Content-Type": "application/json"}'::jsonb);
+      body := jsonb_build_object('id', new.id), headers := '{"Content-Type": "application/json", "apikey": "sb_publishable_nlLBNqxVvvScaoItaAjF5Q_7Y1bP4lR"}'::jsonb);
   exception when others then raise warning 'cisum_ping: %', sqlerrm;
   end;
   return new;

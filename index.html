@@ -291,7 +291,7 @@ const err=(m,code)=>Object.assign(Error(m),{code});
 /* ---- dữ liệu ---- */
 let ses=ls.get('ses'),refreshing;
 async function http(path,o={}){const {method='GET',body,auth,prefer}=o;
-  const h={apikey:CFG.key};if(body)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;if(auth)h.Authorization='Bearer '+await token(o.again);
+  const h={apikey:CFG.key};if(body)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;if(o.user)h['x-cisum-user']=await token();if(auth)h.Authorization='Bearer '+await token(o.again);
   const r=await fetch(CFG.url+path,{method,headers:h,body:body&&JSON.stringify(body)}),t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
   if(!r.ok){if(auth&&r.status==401){if(!o.again)return http(path,{...o,again:1});throw err('AUTH')}throw Object.assign(err(j?.message||j?.msg||j?.error_description||'mã '+r.status,j?.code),{status:r.status})}return j}
 const keep=j=>{ses={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1e3};ls.set('ses',ses)};
@@ -449,7 +449,7 @@ $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 function appTag(){if(!LIVE)return;const a=isAdm(),set=(rel,href)=>{let l=document.querySelector(`link[rel="${rel}"]`);if(!l){l=document.createElement('link');l.rel=rel;document.head.append(l)}if(l.getAttribute('href')!=href)l.setAttribute('href',href)};
   document.querySelector('[name=apple-mobile-web-app-title]').content=a?'Cisum quản lý':'Cisum';set('apple-touch-icon','icon-192.png');set('icon','icon-192.png');set('manifest',a?'quan-ly.webmanifest':'app.webmanifest')}
 /* ---- thông báo cho quản lý ---- */
-let nst='wait',nseen=null;const fn=(b,auth)=>http('/functions/v1/cisum-notify',{method:'POST',body:b,auth}),SW=LIVE&&'serviceWorker' in navigator,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let nst='wait',nseen=null;const fn=(b,auth)=>http('/functions/v1/cisum-notify',{method:'POST',body:b,user:auth}),SW=LIVE&&'serviceWorker' in navigator,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const reg=()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready),k64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const NOTE={wait:'Đang kiểm tra…',demo:'Bản chạy thử không gửi thông báo được.',ios:'Trên iPhone, iPad: thêm app ra màn hình chính bằng Safari, mở app từ icon đó rồi quay lại đây để bật.',no:'Trình duyệt này không hỗ trợ. Dùng Chrome, Edge hoặc app đã cài.',deny:'Thông báo đang bị chặn. Vào cài đặt trang web hoặc cài đặt ứng dụng của máy, cho phép thông báo rồi mở lại app.',off:'Bật để được báo ngay khi có khách đăng ký, kể cả lúc app đang đóng.',on:'Máy này đang nhận thông báo khi có khách đăng ký.'};
 const noti=()=>`<div class="card nt" id="nt"><h3>Thông báo</h3><p>${NOTE[nst]}</p>${nst=='off'?'<div><button type="button" class="go" data-nt="on">Bật thông báo trên máy này</button></div>':nst=='on'?'<div class="row"><button type="button" data-nt="test">Gửi thử</button><button type="button" data-nt="off">Tắt</button></div>':''}</div>`;

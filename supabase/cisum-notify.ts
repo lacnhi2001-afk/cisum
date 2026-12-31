@@ -93,7 +93,7 @@ async function send(subs: Sub[], msg: unknown) {
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-cisum-user",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (o: unknown, status = 200) =>
@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
     const b = await req.json().catch(() => ({}));
     if (b.action === "key") return json({ key: (await vapid()).pub });
     if (b.action === "test") {
-      const r = await fetch(U + "/auth/v1/user", { headers: { apikey: K, Authorization: req.headers.get("Authorization") || "" } });
+      const r = await fetch(U + "/auth/v1/user", { headers: { apikey: K, Authorization: "Bearer " + (req.headers.get("x-cisum-user") || "") } });
       const u = r.ok ? await r.json() : null;
       if (!u?.id || !(await isStaff()).includes(u.id)) return json({ message: "chưa có quyền" }, 403);
       const subs = await rest("cisum_push?select=*&user_id=eq." + u.id + "&endpoint=eq." + encodeURIComponent(String(b.endpoint)));
