@@ -95,7 +95,7 @@ button.ev:not(:disabled):hover{background:#333}.ev b{display:block;overflow-wrap
 .li{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:4px 14px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;font-weight:400;overflow-wrap:anywhere}.li .m{text-align:right}
 @media(max-width:560px){.li{grid-template-columns:minmax(0,1fr) auto}.li .d{grid-column:1/-1}}
 .owe{color:var(--ac);font-weight:600}
-dialog{border:0;padding:0;width:min(640px,calc(100vw - 20px));max-height:92dvh;background:#fff;color:var(--ink)}dialog::backdrop{background:#111111a0}dialog form{padding:24px}
+dialog{border:0;padding:0;width:min(640px,calc(100vw - 20px));max-height:92vh;max-height:92dvh;background:#fff;color:var(--ink)}dialog::backdrop{background:#111111a0}dialog form{padding:24px}
 .it{display:grid;grid-template-columns:minmax(0,1.2fr) 40px minmax(92px,1fr) 44px;gap:12px;align-items:end;margin-bottom:10px}
 .sv{display:grid;grid-template-columns:minmax(0,2fr) 70px minmax(0,1.2fr) 44px;gap:14px;margin-bottom:8px}.sv button,.it button{padding:0;border:0;font-size:22px;font-weight:400}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:#fff;padding:12px 18px;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
@@ -135,6 +135,23 @@ dialog{border:2px solid #111;border-radius:26px 6px 30px 8px/8px 28px 6px 24px}
 #pick{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #111;border-radius:var(--r);padding:10px 14px;margin-bottom:12px}#pick b{font-size:17px}
 @media(max-width:560px){#wbar .row{gap:8px;width:100%;flex-wrap:nowrap}#wbar button{padding:8px 11px}#wbar input{flex:1;width:auto}#pick{flex-wrap:nowrap}#pick b{font-size:15px}#pick button{flex:none}}
 #book{grid-template-columns:minmax(0,680px);padding-top:18px;scroll-margin-top:12px}#pub>.wrap:first-child{position:relative}
+/* moi co may */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,summary,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nav a{white-space:nowrap}button{color:inherit}button.go,button.hot{color:#fff}
+input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}input::-webkit-date-and-time-value{text-align:left}
+select{-webkit-appearance:none;appearance:none;padding-right:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5C4 7 6 9 7 10 8 8 10 7 12 4' fill='none' stroke='%23111' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 100% 50%/14px no-repeat,var(--pen) 0 100%/100% 6px no-repeat}
+#tabs{gap:8px}#tabs button{padding:8px 8px;min-width:46px}
+@media(min-width:700px) and (max-width:1023px){#cal .g{grid-template-columns:46px repeat(7,minmax(86px,1fr))}#cal .h b{font-size:19px}}
+@media(max-width:560px){
+nav{gap:16px}#logo svg{height:clamp(30px,10vw,38px)}h2{font-size:26px}
+dialog form{padding:18px 16px 0}dialog .bar{flex-wrap:nowrap}dialog h2{font-size:21px}.two{gap:16px}
+.when{grid-template-columns:1fr 1fr}.when label:first-child{grid-column:1/-1}
+#its .it{grid-template-columns:56px minmax(0,1fr) 44px;padding-bottom:12px;border-bottom:1px solid var(--line)}#its .it label:first-child{grid-column:1/-1}
+#svs .sv{grid-template-columns:76px minmax(0,1fr) 44px;padding-bottom:12px;border-bottom:1px solid var(--line)}#svs .sv input:first-child{grid-column:1/-1;font-weight:600}
+.acts{position:sticky;bottom:0;background:#fff;padding:10px 0 14px;margin-top:4px;z-index:2;gap:8px}.acts button{padding:8px 12px;font-size:15px}}
+@media(max-width:350px){#wbar .row{flex-wrap:wrap}#wbar input{flex:1 0 100%}.acts{gap:6px}.acts button{padding:8px 9px;font-size:14px}}
+@media(max-height:480px){#pick{padding:3px 12px}.hero svg{height:80px}}
+@media(hover:none){button:not(:disabled):hover{background:none}button.go:not(:disabled):hover,button.hot:not(:disabled):hover,button.ev:not(:disabled):hover,#cal .bk:hover{background:#111;color:#fff}button.ev.pending:not(:disabled):hover{background:#fff;color:#111}button.ev.done:not(:disabled):hover{background:var(--hatch),#fff;color:#111}#cal .c:not(:disabled):hover{background:#fff}button:not(:disabled):active{opacity:.6}}
 </style>
 <dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden></div>
 
@@ -317,7 +334,7 @@ const F=['name','contact','service','qty','eng','song','note'],RH=52;
 const hourState=(d,h)=>{const s=at(d,p2(h)+':00'),e=new Date(+s+H);if(s<Date.now())return 'past';const x=busy.filter(b=>new Date(b.s)<e&&new Date(b.e)>s);return x.some(b=>!b.pending)?'busy':x.length?'pend':'free'};
 const open=(d,h)=>['free','pend'].includes(hourState(d,h)),hours=()=>Array.from({length:S.close-S.open},(_,i)=>S.open+i);
 function drawCal(){const t=ymd(Date.now()),ds=Array.from({length:7},(_,i)=>add(wk0,i)),a=document.activeElement?.dataset,foc=a?.h&&a.d?[a.d,a.h]:0;
-  $('wk').textContent=dm(ds[0])+' đến '+dm(ds[6])+'/'+ds[6].slice(0,4);$('w-prev').disabled=wk0<=t;$('w-next').disabled=add(wk0,7)>add(t,LAST);$('w-date').min=t;$('w-date').max=add(t,LAST);
+  $('wk').textContent=dm(ds[0])+' đến '+dm(ds[6])+'/'+ds[6].slice(0,4);$('w-prev').disabled=wk0<=t;$('w-next').disabled=add(wk0,7)>add(t,LAST);$('w-date').min=t;$('w-date').max=add(t,LAST);$('w-date').value=wk0;
   const top=m=>(m/60-S.open)*RH;
   $('cal').innerHTML=`<div class="g"><div class="t h"></div>${ds.map(d=>{const n=hours().filter(h=>open(d,h)).length;return `<div class="h ${d==t?'now':''} ${busyOk&&!n?'full':''}">${d==t?'Hôm nay':DN[dow(d)]}<b>${dm(d)}</b>${!busyOk?'…':n?'trống '+n+' giờ':'hết chỗ'}</div>`}).join('')}
   <div class="t">${hours().map(h=>`<div>${p2(h)}:00</div>`).join('')}</div>${ds.map(d=>{const me=sel&&day==d;return `<div class="d" style="height:${hours().length*RH}px">${hours().map(h=>{const st=busyOk?hourState(d,h):'past',on=me&&h>=sel[0]&&h<sel[1];return `<button type="button" class="c ${st=='pend'?'p':''}" data-d="${d}" data-h="${h}" style="top:${(h-S.open)*RH}px" ${st=='past'||st=='busy'?'disabled':''} aria-pressed="${!!on}" aria-label="${dd(d)} ${p2(h)}:00 ${{past:'không đặt được',busy:'kín',pend:'chờ duyệt',free:'trống'}[st]}">${st=='pend'?'Chờ duyệt':st=='free'?'Trống':''}</button>`}).join('')}${busy.map((b,i)=>{if(b.pending)return '';const D=ymd(b.s)==d,m0=D?mins(b.s):0,m1=Math.min(D?mins(b.s)+(new Date(b.e)-new Date(b.s))/6e4:ymd(b.e)==d?mins(b.e):0,S.close*60),x=Math.max(m0,S.open*60);return m1>x&&(D||ymd(b.e)==d)?`<button type="button" class="bk" data-b="${i}" style="top:${top(x)+1}px;height:${(m1-x)/60*RH-3}px"><b>${esc(b.name||'Kín')}</b>${esc(b.purpose||'')}</button>`:''}).join('')}${me?`<div class="me" style="top:${(sel[0]-S.open)*RH+1}px;height:${(sel[1]-sel[0])*RH-3}px"><b>${sel[0]}h đến ${sel[1]}h</b></div>`:''}</div>`}).join('')}</div>`;
@@ -405,12 +422,12 @@ function fresh(d,h,block){const a=h??S.open;edit({...blank(),start_at:at(d,p2(Ma
 const item=i=>`<div class="it"><label>Việc<input list="svl" value="${esc(i.name)}"></label><label>SL<input inputmode="decimal" value="${i.qty}"></label><label>Đơn giá<input inputmode="numeric" value="${i.price}"></label><button type="button" data-rm aria-label="Bỏ dòng này">×</button><input type="hidden" value="${esc(i.unit)}"></div>`;
 function edit(b){const key=b.id||'new',dr=ls.get('b-'+key),o=dr?.v||{...b,d:ymd(b.start_at),a:hm(b.start_at),z:hm(b.end_at)};cur={id:b.id,key,ver:dr?.ver||b.updated_at,b};const D0=$('dlg');
   D0.innerHTML=`<form id="bf"><div class="bar" style="margin:0"><h2 id="dt">${b.id?'Lịch '+esc(b.code):'Lịch mới'}</h2><button type="button" id="b-x">Đóng</button></div>${dr?'<div class="row"><span class="owe">Đang mở bản nháp chưa lưu</span><button type="button" id="b-drop">Bỏ bản nháp</button></div>':''}
-  <div class="two"><label>Ngày<input id="b-d" type="date" value="${esc(o.d)}" required></label><label>Từ<input id="b-a" type="time" step="900" value="${esc(o.a)}" required></label><label>Đến<input id="b-z" type="time" step="900" value="${esc(o.z)}" required></label></div>
+  <div class="two when"><label>Ngày<input id="b-d" type="date" value="${esc(o.d)}" required></label><label>Từ<input id="b-a" type="time" step="900" value="${esc(o.a)}" required></label><label>Đến<input id="b-z" type="time" step="900" value="${esc(o.z)}" required></label></div>
   <div class="two"><label>Khách<input id="b-name" maxlength="80" value="${esc(o.name)}" required></label><label>Liên hệ<input id="b-contact" maxlength="80" value="${esc(o.contact)}"></label><label>Trạng thái<select id="b-status">${Object.entries(ST).map(([k,t])=>`<option value="${k}" ${k==o.status?'selected':''}>${t}</option>`).join('')}</select></label><label>Phụ trách<input id="b-engineer" list="enl" value="${esc(o.engineer)}"></label></div>
   <label>Bài hát<input id="b-song" value="${esc(o.song)}"></label><details ${o.note||o.internal?'open':''}><summary>Ghi chú</summary><label>Ghi chú của khách<textarea id="b-note">${esc(o.note)}</textarea></label><label>Ghi chú nội bộ<textarea id="b-internal">${esc(o.internal)}</textarea></label></details>
   <div><h3 style="margin-bottom:8px">Mục đích book và tiền</h3><p class="small" style="margin-bottom:8px">Tên việc hiện trên lịch chung khi đã chốt. Tiền chỉ quản lý thấy.</p><div id="its">${o.items.map(item).join('')}</div><button type="button" id="b-add">Thêm việc</button></div>
   <div class="two"><label>Đã cọc<input id="b-deposit" inputmode="numeric" value="${o.deposit}"></label><label>Đã trả thêm<input id="b-paid" inputmode="numeric" value="${o.paid}"></label></div><p id="b-sum"></p>
-  <p class="err" id="berr" role="alert"></p><div class="row"><button class="go" id="b-save">Lưu lịch</button>${b.id?`<button type="button" id="b-msg">Copy tin nhắn cho khách</button><button type="button" id="b-del">${b.deleted_at?'Khôi phục':'Xoá'}</button>`:''}</div></form>
+  <p class="err" id="berr" role="alert"></p><div class="row acts"><button class="go" id="b-save">Lưu lịch</button>${b.id?`<button type="button" id="b-msg">Copy tin nhắn</button><button type="button" id="b-del">${b.deleted_at?'Khôi phục':'Xoá'}</button>`:''}</div></form>
   <datalist id="svl">${S.services.map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist><datalist id="enl">${S.engineers.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;bsum();if(!D0.open)D0.showModal();D0.scrollTop=0}
 const readB=()=>{const g=k=>$('b-'+k).value;return{d:g('d'),a:g('a'),z:g('z'),name:g('name'),contact:g('contact'),status:g('status'),engineer:g('engineer'),song:g('song'),note:g('note'),internal:g('internal'),deposit:num(g('deposit')),paid:num(g('paid')),items:[...$('its').children].map(r=>{const [n,k,p,u]=r.querySelectorAll('input');return{name:n.value,qty:qn(k.value),price:num(p.value),unit:u.value}})}};
 const bsum=()=>{const v=readB(),r=owe(v);$('b-sum').innerHTML=`Tổng ${vnd(total(v))} · ${r<0?'khách trả dư '+vnd(-r):`<span class="owe">còn ${vnd(r)}</span>`}`},bdraft=()=>{ls.set('b-'+cur.key,{v:readB(),ver:cur.ver});bsum()};
