@@ -290,13 +290,16 @@ const err=(m,code)=>Object.assign(Error(m),{code});
 
 /* ---- dữ liệu ---- */
 let ses=ls.get('ses'),refreshing;
-async function http(path,{method='GET',body,auth,prefer}={}){
-  const h={apikey:CFG.key};if(body)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;if(auth)h.Authorization='Bearer '+await token();
+async function http(path,o={}){const {method='GET',body,auth,prefer}=o;
+  const h={apikey:CFG.key};if(body)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;if(auth)h.Authorization='Bearer '+await token(o.again);
   const r=await fetch(CFG.url+path,{method,headers:h,body:body&&JSON.stringify(body)}),t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
-  if(!r.ok){if(auth&&r.status==401){logout();throw err('AUTH')}throw err(j?.message||j?.msg||j?.error_description||'mã '+r.status,j?.code)}return j}
+  if(!r.ok){if(auth&&r.status==401){if(!o.again)return http(path,{...o,again:1});throw err('AUTH')}throw Object.assign(err(j?.message||j?.msg||j?.error_description||'mã '+r.status,j?.code),{status:r.status})}return j}
 const keep=j=>{ses={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1e3};ls.set('ses',ses)};
-async function token(){if(!ses)throw err('AUTH');if(Date.now()>ses.x){refreshing??=http('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:ses.r}}).then(keep).finally(()=>refreshing=null);
-  try{await refreshing}catch(e){if(e instanceof TypeError)throw e;logout();throw err('AUTH')}}return ses.a}
+/* Giữ đăng nhập: chỉ thoát khi bấm Đăng xuất hoặc máy chủ báo phiên đã bị huỷ (vd đổi mật khẩu). Mất mạng, máy chủ lỗi thì không thoát. */
+async function renew(){const old=ses,run=async()=>{const n=ls.get('ses');if(n&&n.r!=old.r){ses=n;if(Date.now()<n.x)return}
+    keep(await http('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:ses.r}}))};
+  try{await(navigator.locks?navigator.locks.request('cisum-ses',run):run())}catch(e){if(![400,401,403].includes(e.status))throw e;const n=ls.get('ses');if(n&&n.r!=ses?.r){ses=n;return}logout();throw err('AUTH')}}
+async function token(force){if(!ses)throw err('AUTH');if(force||Date.now()>ses.x)await(refreshing??=renew().finally(()=>refreshing=null));if(!ses)throw err('AUTH');return ses.a}
 function logout(){ses=null;prices=null;applyPrices();lastSync='';ls.del('ses');all.clear();if(isAdm())route()}
 const rpc=(f,body,auth)=>http('/rest/v1/rpc/cisum_'+f,{method:'POST',body,auth}),TB='/rest/v1/cisum_bookings';
 const live={
@@ -465,7 +468,7 @@ if(SW)navigator.serviceWorker.addEventListener('message',e=>{if(!e.data?.cisum)r
 const HOW='<ul style="padding-left:20px;margin:8px 0 0;display:grid;gap:8px"><li><b>iPhone:</b> mở link bằng Safari, bấm Chia sẻ, chọn Thêm vào MH chính.</li><li><b>Android:</b> mở bằng Chrome, bấm dấu ba chấm, chọn Thêm vào màn hình chính hoặc Cài đặt ứng dụng.</li><li><b>Máy tính:</b> mở bằng Chrome hoặc Edge, bấm biểu tượng cài đặt ở cuối thanh địa chỉ.</li></ul><p class="small" style="margin-top:8px">Muốn app mở thẳng phần quản lý thì vào mục Quản lý trước rồi mới cài.</p>';
 
 /* ---- vào trang ---- */
-$('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const b=$('login').querySelector('button');b.disabled=true;try{keep(await http('/auth/v1/token?grant_type=password',{method:'POST',body:{email:$('u-mail').value.trim(),password:$('u-pw').value}}));if(!await rpc('is_staff',{},1)){logout();throw err('tài khoản này chưa có quyền quản lý')}$('u-pw').value='';lastSync='';route()}catch(x){$('lerr').textContent=/credential/i.test(x.message)?'Email hoặc mật khẩu chưa đúng.':say(x)}finally{b.disabled=false}};
+$('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const b=$('login').querySelector('button');b.disabled=true;try{keep(await http('/auth/v1/token?grant_type=password',{method:'POST',body:{email:$('u-mail').value.trim(),password:$('u-pw').value}}));if(!await rpc('is_staff',{},1)){logout();throw err('tài khoản này chưa có quyền quản lý')}$('u-pw').value='';lastSync='';navigator.storage?.persist?.().catch(()=>{});route()}catch(x){$('lerr').textContent=/credential/i.test(x.message)?'Email hoặc mật khẩu chưa đúng.':say(x)}finally{b.disabled=false}};
 async function route(){if(location.search=='?cho'){tab='cho';history.replaceState(null,'',location.pathname+location.hash)}const a=isAdm();appTag();$('pub').hidden=a;$('adm').hidden=!a;document.querySelectorAll('nav a').forEach(x=>x.toggleAttribute('aria-current',(x.hash=='#quan-ly')==a));
   if(!a){loadBusy();return}const inn=!LIVE||!!ses;$('login').hidden=inn;$('desk').hidden=!inn;if(!inn){lastSync='';return}drawTabs();drawView();checkNt();await sync()}
 addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(!document.hidden)isAdm()?sync():sel||loadBusy()});setInterval(sync,6e4);
