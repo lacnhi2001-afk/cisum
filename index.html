@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cisum lịch phòng thu</title>
-<meta name="claude:search" content="Ứng dụng đặt lịch phòng thu Cisum. Khách chọn ngày, chạm giờ trống trên dải sóng âm rồi gửi yêu cầu; phòng thu duyệt lịch, theo dõi kỹ thuật viên, loại việc và bài hát. Đen trắng, nét bút vẽ tay kiểu sketch. Studio booking calendar.">
+<meta name="claude:search" content="Ứng dụng đặt lịch phòng thu Cisum. Khách xem lịch 7 ngày kiểu bảng vé máy bay, thấy giờ trống, giờ kín kèm tên và mục đích, rồi gửi yêu cầu; phòng thu duyệt lịch, theo dõi kỹ thuật viên, loại việc và bài hát. Đen trắng, nét bút vẽ tay kiểu sketch. Studio booking calendar.">
 <meta name="theme-color" content="#ffffff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cisum">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
@@ -56,27 +56,29 @@ form{display:grid;gap:20px}#sum{font-size:24px;line-height:1.3;font-weight:600;l
 .look{border-top:1px solid var(--ink);padding:20px 0 40px}.look form{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.look form label{flex:1 1 200px;max-width:320px}
 </style>
 <main id="pub">
-<div class="wrap"><div class="hero"><h2 id="pubh">Đặt phòng thu</h2><svg class="sk" viewBox="0 0 300 220" role="img" aria-label="Nét vẽ micro thu âm và tai nghe"><defs><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs><g filter="url(#rough)">
+<div class="wrap"><div class="hero"><div><h2 id="pubh">Đặt phòng thu</h2><p class="small" style="margin-top:6px">Chạm giờ bắt đầu, rồi chạm giờ cuối trong cùng ngày.</p></div><svg class="sk" viewBox="0 0 300 220" role="img" aria-label="Nét vẽ micro thu âm và tai nghe"><defs><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs><g filter="url(#rough)">
 <path d="M4 206H296M30 211H250" class="t"/>
 <path d="M62 204C64 150 70 118 118 92M68 204C70 152 78 124 122 98"/><ellipse class="f" cx="65" cy="204" rx="38" ry="8"/><path class="t" d="M34 207C50 214 84 214 98 206"/>
 <circle class="k" cx="119" cy="95" r="7"/>
 <g transform="rotate(14 160 90)"><path d="M126 58H194M126 126H194M126 58V126M194 58V126"/><rect class="f" x="136" y="20" width="48" height="132" rx="22"/><path d="M136 88H184M136 95H184"/><path class="t" d="M137 40L156 21M136 54L170 20M136 68L180 24M136 82L184 34M148 87L184 50M162 87L184 64M176 87L184 78M137 34L184 82M150 22L184 56M136 48L176 88M136 64L160 88M166 21L184 40"/><circle cx="160" cy="116" r="6"/><path class="t" d="M174 100V144M178 100V140M170 102V149"/><path d="M160 152V168"/></g>
 <path d="M146 170C138 190 170 186 178 196S200 204 214 203"/>
 <path d="M216 172C212 128 274 122 280 166M221 170C220 136 268 132 275 166"/><path class="k" d="M212 168C204 172 205 196 214 200L224 198 223 168Z"/><path class="f" d="M273 164C286 162 294 172 292 186 290 198 282 200 276 198Z"/><path class="t" d="M279 170L290 182M277 176L289 192M276 186L284 197"/>
-</g></svg></div><div id="days" role="group" aria-label="Chọn ngày"></div></div>
-<div class="wrap book"><div><p class="small" style="margin-bottom:8px">Chạm giờ bắt đầu, rồi chạm giờ cuối.</p><div id="tape" role="group" aria-label="Chọn giờ"></div></div>
-<div><div id="sent" hidden></div><form id="req" autocomplete="on">
+</g></svg></div><div class="bar" id="wbar"><h3 id="wk" aria-live="polite"></h3><div class="row"><button type="button" id="w-prev" aria-label="7 ngày trước">←</button><button type="button" id="w-now">Hôm nay</button><button type="button" id="w-next" aria-label="7 ngày sau">→</button><input type="date" id="w-date" aria-label="Nhảy tới ngày"></div></div>
+<div id="cal" role="group" aria-label="Lịch phòng thu"></div>
+<p class="small lg"><span><i></i>Trống</span><span><i class="b"></i>Kín</span><span><i class="p"></i>Chờ duyệt, vẫn đặt được</span><span><i class="s"></i>Bạn chọn</span></p>
+<div id="pick" hidden><b id="pickt"></b><button type="button" class="hot" id="pickb">Tiếp tục</button></div></div>
+<div class="wrap book" id="book"><div><div id="sent" hidden></div><form id="req" autocomplete="on">
 <p id="sum" aria-live="polite">Chưa chọn giờ</p>
 <label>Tên / nghệ danh<input id="f-name" maxlength="80" required autocomplete="name"></label>
 <label>Số điện thoại hoặc Zalo<input id="f-contact" maxlength="80" required autocomplete="tel"></label>
-<div class="two"><label>Loại việc<select id="f-service"></select></label>
+<div class="two"><label>Mục đích book<select id="f-service"></select></label>
 <label id="qtyl"><span id="qtyn">Số lượng</span><input id="f-qty" type="number" min="1" max="50" value="1"></label></div>
 <details id="more"><summary>Thêm bài hát, kỹ thuật viên, ghi chú</summary>
 <label>Tên bài hát<input id="f-song" maxlength="200"></label>
-<label>Kỹ thuật viên mong muốn<select id="f-eng"></select></label>
+<label>Kỹ thuật viên mong muốn<input id="f-eng" maxlength="80" autocomplete="off"></label>
 <label>Ghi chú<textarea id="f-note" maxlength="1000"></textarea></label></details>
-<p id="est" class="money"></p><p class="err" id="reqerr" role="alert"></p>
-<div><button class="go" id="sendb">Gửi yêu cầu</button></div><p class="small">Lịch chỉ được giữ khi phòng thu xác nhận.</p></form></div></div>
+<p class="err" id="reqerr" role="alert"></p>
+<div><button class="go" id="sendb">Gửi yêu cầu</button></div><p class="small">Lịch chỉ được giữ khi phòng thu xác nhận. Lúc đó tên và mục đích book của bạn sẽ hiện trên lịch chung, số điện thoại thì không.</p></form></div></div>
 <section class="look"><div class="wrap"><details><summary>Đã đặt rồi? Xem trạng thái</summary><form id="lookf"><label>Mã lịch<input id="l-code" maxlength="20" autocomplete="off" required></label><button>Tra mã</button></form><p id="lookr" aria-live="polite"></p></details><p id="cinfo" style="margin-top:18px;white-space:pre-line"></p></div></section>
 </main>
 
@@ -120,6 +122,19 @@ header{margin-bottom:0!important}#adm{margin-top:24px}
 button.ev{border-radius:7px 2px 8px 3px/3px 8px 2px 7px}button.ev.pending,button.ev.pending:hover{border:1.5px dashed #111;color:#111}button.ev.done{background:var(--hatch),#fff;border:1.5px solid #111}.ev.done b,.ev.done span{background:#fff;width:fit-content}
 .cal .hd.now{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.owe{text-decoration:underline wavy 1px;text-underline-offset:4px}
 dialog{border:2px solid #111;border-radius:26px 6px 30px 8px/8px 28px 6px 24px}
+.hero svg{height:clamp(96px,15vw,160px)}#wbar{margin:22px 0 14px}#wbar input{width:150px}#wbar button{padding:8px 14px}
+#cal{overflow-x:auto;border-block:1.5px solid #111}#cal .g{display:grid;grid-template-columns:52px repeat(7,minmax(112px,1fr));min-width:min-content}
+#cal .t{position:sticky;left:0;z-index:4;background:#fff;font-size:13px;color:var(--mid);text-align:right;padding-right:7px}#cal .t div{height:52px}#cal .h{padding:8px 4px 6px;text-align:center;font-size:14px;line-height:1.3;border-bottom:1.5px solid #111;border-left:1px solid var(--line)}#cal .t.h{border-left:0}
+#cal .h b{display:block;font-size:22px;line-height:1.15}#cal .h.now b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}#cal .h.full{color:var(--mid)}
+#cal .d{position:relative;border-left:1px solid var(--line)}
+#cal .c{position:absolute;left:0;right:0;height:52px;min-height:0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:400;font-size:13px;color:var(--mid)}#cal .c:disabled{opacity:1;background:#f0f0f0}#cal .c:not(:disabled):hover{background:#e6e6e6;color:#111}#cal .c.p{color:#111;outline:1.5px dashed #777;outline-offset:-5px}#cal .c:focus-visible{outline:3px solid #111;outline-offset:-3px;z-index:3}
+#cal .bk{position:absolute;left:3px;right:3px;min-height:0;display:block;overflow:hidden;text-align:left;padding:4px 7px;border:0;border-radius:7px 2px 8px 3px/3px 8px 2px 7px;background:#111;color:#fff;font-size:13px;line-height:1.3;font-weight:400;z-index:1}#cal .bk:hover{background:#333}#cal .bk b{display:block;overflow-wrap:anywhere}
+#cal .me{position:absolute;left:2px;right:2px;pointer-events:none;border:3px solid #111;border-radius:12px 4px 14px 5px/5px 13px 4px 12px;background:var(--hatch);z-index:2;display:grid;place-items:center}#cal .me b{background:#fff;padding:1px 6px;font-size:13px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0 18px}.lg span{display:flex;align-items:center;gap:7px}.lg i{width:18px;height:14px;border:1px solid #999}.lg .b{background:#111;border-color:#111}.lg .p{border:1.5px dashed #777}.lg .s{border:2px solid #111;background:var(--hatch)}
+#cal .c[aria-pressed=true]{color:transparent;outline:0}#cal .bk{display:flex;flex-direction:column;justify-content:flex-start}
+#pick{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #111;border-radius:var(--r);padding:10px 14px;margin-bottom:12px}#pick b{font-size:17px}
+@media(max-width:560px){#wbar .row{gap:8px;width:100%;flex-wrap:nowrap}#wbar button{padding:8px 11px}#wbar input{flex:1;width:auto}#pick{flex-wrap:nowrap}#pick b{font-size:15px}#pick button{flex:none}}
+#book{grid-template-columns:minmax(0,680px);padding-top:18px;scroll-margin-top:12px}#pub>.wrap:first-child{position:relative}
 </style>
 <dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden></div>
 
@@ -163,20 +178,35 @@ grant select on public.cisum_settings to anon, authenticated;
 grant update on public.cisum_settings to authenticated;
 grant select, insert, update on public.cisum_bookings to authenticated;
 
--- Khách chỉ thấy giờ bận, không thấy tên hay số điện thoại của ai.
-create or replace function public.cisum_busy(p_from timestamptz, p_to timestamptz)
-returns table (s timestamptz, e timestamptz, pending boolean) language sql stable security definer set search_path = '' as $$
-  select start_at, end_at, status = 'pending' from public.cisum_bookings
-  where deleted_at is null and status <> 'cancelled' and start_at < p_to and end_at > p_from
+-- Đơn giá để riêng: chỉ tài khoản quản lý đọc được, khách không thấy.
+create table if not exists public.cisum_private (id int primary key default 1 check (id = 1), prices jsonb not null default '{}');
+alter table public.cisum_private enable row level security;
+drop policy if exists cisum_p_staff on public.cisum_private;
+create policy cisum_p_staff on public.cisum_private for all to authenticated using (public.cisum_is_staff()) with check (public.cisum_is_staff());
+revoke all on public.cisum_private from anon, authenticated;
+grant select, update on public.cisum_private to authenticated;
+
+-- Lịch chung cho khách: giờ bận, tên và mục đích của lịch ĐÃ DUYỆT. Không bao giờ có số điện thoại, ghi chú hay tiền.
+drop function if exists public.cisum_busy(timestamptz, timestamptz);
+create function public.cisum_busy(p_from timestamptz, p_to timestamptz)
+returns table (s timestamptz, e timestamptz, pending boolean, name text, purpose text) language sql stable security definer set search_path = '' as $$
+  select b.start_at, b.end_at, b.status = 'pending',
+    case when b.status <> 'pending' then b.name else '' end,
+    case when b.status <> 'pending' then coalesce((select string_agg(i->>'name', ', ') from jsonb_array_elements(b.items) i), '') else '' end
+  from public.cisum_bookings b
+  where b.deleted_at is null and b.status <> 'cancelled' and b.start_at < p_to and b.end_at > p_from
     and p_to - p_from <= interval '62 days' $$;
+revoke execute on function public.cisum_busy(timestamptz, timestamptz) from public;
+grant execute on function public.cisum_busy(timestamptz, timestamptz) to anon, authenticated;
 
 create or replace function public.cisum_request(p_start timestamptz, p_end timestamptz, p_name text, p_contact text,
   p_service text, p_qty numeric, p_engineer text, p_song text, p_note text)
 returns text language plpgsql security definer set search_path = '' as $$
-declare cfg jsonb; svc jsonb; a timestamp; b timestamp; q numeric; c text;
+declare cfg jsonb; pr jsonb; svc jsonb; a timestamp; b timestamp; q numeric; c text;
 begin
   perform pg_advisory_xact_lock(724786);
   select data into cfg from public.cisum_settings where id = 1;
+  select prices into pr from public.cisum_private where id = 1;
   a := p_start at time zone 'Asia/Ho_Chi_Minh'; b := p_end at time zone 'Asia/Ho_Chi_Minh';
   if p_start is null or p_end is null or p_end <= p_start or p_start < now() or p_start > now() + interval '62 days'
     or a::date <> b::date
@@ -197,7 +227,7 @@ begin
        else least(50, greatest(1, coalesce(p_qty, 1))) end;
   insert into public.cisum_bookings (start_at, end_at, name, contact, engineer, song, note, items)
   values (p_start, p_end, trim(p_name), trim(p_contact), coalesce(p_engineer,''), coalesce(p_song,''), coalesce(p_note,''),
-    jsonb_build_array(jsonb_build_object('name', svc->>'name', 'unit', svc->>'unit', 'qty', q, 'price', coalesce((svc->>'price')::numeric, 0))))
+    jsonb_build_array(jsonb_build_object('name', svc->>'name', 'unit', svc->>'unit', 'qty', q, 'price', coalesce((pr->>p_service)::numeric, 0))))
   returning code into c;
   return c;
 end $$;
@@ -212,6 +242,9 @@ grant execute on function public.cisum_busy, public.cisum_request, public.cisum_
 grant execute on function public.cisum_is_staff to authenticated;
 
 insert into public.cisum_settings (id, data) values (1, '__DATA__') on conflict (id) do nothing;
+insert into public.cisum_private (id, prices) select 1, coalesce((select jsonb_object_agg(x->>'id', coalesce(x->'price', '0'::jsonb))
+  from public.cisum_settings t, jsonb_array_elements(t.data->'services') x where t.id = 1), '{}') on conflict (id) do nothing;
+update public.cisum_settings set data = jsonb_set(data, '{services}', (select jsonb_agg(x - 'price') from jsonb_array_elements(data->'services') x)) where id = 1;
 -- Cho tài khoản này quyền quản lý. Thêm người: tạo user rồi chạy lại dòng dưới với email của họ.
 insert into public.cisum_staff select id from auth.users where lower(email) = lower('__EMAIL__') on conflict do nothing;
 select case when count(*) > 0 then 'XONG' else 'CHUA THAY TAI KHOAN: tạo user trước rồi chạy lại' end as ket_qua
@@ -222,8 +255,6 @@ select case when count(*) > 0 then 'XONG' else 'CHUA THAY TAI KHOAN: tạo user 
 const CFG={url:"https://xzvzccxunrkwcqzprhet.supabase.co",key:"sb_publishable_nlLBNqxVvvScaoItaAjF5Q_7Y1bP4lR"};
 </script>
 <script>{
-/* Đổi thành true để bật lại giá, cọc, công nợ. Dữ liệu tiền đã có vẫn được giữ. */
-const MONEY=false;document.body.classList.toggle("nomoney",!MONEY);
 const $=i=>document.getElementById(i),LIVE=!!(CFG.url&&CFG.key),H=36e5,DAY=864e5;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ls={get(k,d=null){try{return JSON.parse(localStorage.getItem('cisum-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('cisum-'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('cisum-'+k)}catch{}}};
@@ -233,7 +264,8 @@ const add=(d,n)=>new Date(Date.parse(d+'T00:00Z')+n*DAY).toISOString().slice(0,1
 const vnd=n=>Math.round(n||0).toLocaleString('vi-VN')+'đ',num=s=>+String(s).replace(/\D/g,'')||0,qn=s=>Math.max(0,parseFloat(String(s).replace(',','.'))||0);
 const UNITS=['giờ','buổi','bài','việc'],ST={pending:'Chờ duyệt',confirmed:'Đã chốt',done:'Đã xong',cancelled:'Đã huỷ'};
 const DEF={open:9,close:22,info:'',engineers:[],services:[['thu','Thu âm','giờ'],['thu-buoi','Thu âm trọn buổi','buổi'],['mix','Mix / master','bài'],['tune','Chỉnh vocal','bài'],['tap','Tập hát','giờ'],['khac','Việc khác','việc']].map(([id,name,unit])=>({id,name,unit,price:0}))};
-let S=DEF,toastT;
+let S=DEF,prices=null,toastT;
+const applyPrices=()=>{if(LIVE)S={...S,services:S.services.map(v=>({...v,price:prices?.[v.id]||0}))}};
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,4500)};
 const MSG={TRUNG_GIO:'Giờ này vừa có người chốt mất rồi. Bạn chọn giờ khác nhé.',SAI_GIO:'Giờ này không đặt được. Bạn chọn lại giờ khác nhé.',THIEU_TIN:'Kiểm tra lại tên và số liên hệ (ít nhất 6 ký tự).',QUA_NHIEU:'Đang có quá nhiều yêu cầu chờ duyệt. Bạn liên hệ trực tiếp phòng thu nhé.',VERSION:'Người khác vừa sửa lịch này. Bản của bạn vẫn được giữ; bấm "Bỏ bản nháp" để xem bản mới nhất.',AUTH:'Phiên đăng nhập đã hết. Đăng nhập lại nhé, bản nháp vẫn còn.'};
 const say=e=>MSG[e.message]||(e.code=='23P01'?'Trùng giờ với một lịch đã chốt. Đổi giờ rồi lưu lại.':e instanceof TypeError?'Không có mạng hoặc máy chủ không trả lời. Thử lại sau.':'Có lỗi: '+e.message);
@@ -248,11 +280,13 @@ async function http(path,{method='GET',body,auth,prefer}={}){
 const keep=j=>{ses={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1e3};ls.set('ses',ses)};
 async function token(){if(!ses)throw err('AUTH');if(Date.now()>ses.x){refreshing??=http('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:ses.r}}).then(keep).finally(()=>refreshing=null);
   try{await refreshing}catch(e){if(e instanceof TypeError)throw e;logout();throw err('AUTH')}}return ses.a}
-function logout(){ses=null;ls.del('ses');all.clear();if(isAdm())route()}
+function logout(){ses=null;prices=null;applyPrices();lastSync='';ls.del('ses');all.clear();if(isAdm())route()}
 const rpc=(f,body,auth)=>http('/rest/v1/rpc/cisum_'+f,{method:'POST',body,auth}),TB='/rest/v1/cisum_bookings';
 const live={
   settings:async()=>(await http('/rest/v1/cisum_settings?id=eq.1&select=data'))?.[0]?.data,
-  saveSettings:async d=>{const r=await http('/rest/v1/cisum_settings?id=eq.1',{method:'PATCH',body:{data:d},auth:1,prefer:'return=representation'});if(!r?.length)throw err('không lưu được cài đặt')},
+  prices:async()=>(await http('/rest/v1/cisum_private?id=eq.1&select=prices',{auth:1}))?.[0]?.prices,
+  async saveSettings(d){if(!prices)throw err('chưa tải được đơn giá, tải lại trang rồi lưu');const p=Object.fromEntries(d.services.map(v=>[v.id,v.price||0])),one=async(t,body)=>{const r=await http('/rest/v1/'+t+'?id=eq.1',{method:'PATCH',body,auth:1,prefer:'return=representation'});if(!r?.length)throw err('không lưu được cài đặt')};
+    await one('cisum_private',{prices:p});prices=p;await one('cisum_settings',{data:{...d,services:d.services.map(({price,...v})=>v)}})},
   busy:(a,b)=>rpc('busy',{p_from:a,p_to:b}),
   request:o=>rpc('request',{p_start:o.start_at,p_end:o.end_at,p_name:o.name,p_contact:o.contact,p_service:o.service,p_qty:o.qty,p_engineer:o.engineer,p_song:o.song,p_note:o.note}),
   status:async c=>(await rpc('status',{p_code:c}))[0],
@@ -265,7 +299,7 @@ const blocks=b=>!b.deleted_at&&(b.status=='confirmed'||b.status=='done'),hit=(b,
 const blank=()=>({name:'',contact:'',engineer:'',song:'',note:'',internal:'',items:[],deposit:0,paid:0,status:'confirmed',deleted_at:null});
 const local={
   settings:async()=>D.settings,saveSettings:async d=>{D.settings=d;put()},
-  busy:async(a,b)=>D.b.filter(x=>!x.deleted_at&&x.status!='cancelled'&&hit(x,a,b)).map(x=>({s:x.start_at,e:x.end_at,pending:x.status=='pending'})),
+  busy:async(a,b)=>D.b.filter(x=>!x.deleted_at&&x.status!='cancelled'&&hit(x,a,b)).map(x=>({s:x.start_at,e:x.end_at,pending:x.status=='pending',name:x.status=='pending'?'':x.name,purpose:x.status=='pending'?'':x.items.map(i=>i.name).join(', ')})),
   async request(o){if(o.contact.trim().length<6)throw err('THIEU_TIN');if(D.b.some(x=>blocks(x)&&hit(x,o.start_at,o.end_at)))throw err('TRUNG_GIO');const v=S.services.find(x=>x.id==o.service);
     const r=await local.save({...blank(),start_at:o.start_at,end_at:o.end_at,name:o.name,contact:o.contact,engineer:o.engineer,song:o.song,note:o.note,status:'pending',items:[{name:v.name,unit:v.unit,price:v.price,qty:v.unit=='giờ'?(new Date(o.end_at)-new Date(o.start_at))/H:o.qty}]});return r.code},
   status:async c=>{const b=D.b.find(x=>x.code==c.trim().toUpperCase());return b&&{s:b.start_at,e:b.end_at,status:b.deleted_at?'cancelled':b.status}},
@@ -278,27 +312,30 @@ if(!LIVE&&!D){const t=ymd(Date.now()),mk=(n,a,b,name,status,song,item,engineer,d
   D={settings:DEF,b:[mk(0,'10:00','12:00','Khách ví dụ A','confirmed','Bài demo 1',it('Thu âm','giờ',2,200000),'KTV ví dụ',200000),mk(0,'15:00','18:00','Khách ví dụ B','confirmed','Bài demo 2',it('Thu âm','giờ',3,200000),''),mk(1,'13:00','15:00','Khách ví dụ C','pending','',it('Tập hát','giờ',2,150000),''),mk(1,'18:00','21:00','Khách ví dụ D','confirmed','Bài demo 3',it('Mix / master','bài',1,1000000),'KTV ví dụ',500000),mk(3,'9:00'.padStart(5,'0'),'11:00','Khách ví dụ E','confirmed','',it('Thu âm','giờ',2,200000),'')]};put()}
 
 /* ---- trang khách ---- */
-let day=ymd(Date.now()),sel=null,busy=[],busyOk=false,bseq=0;
-const F=['name','contact','service','qty','eng','song','note'];
-const hourState=h=>{const s=at(day,p2(h)+':00'),e=new Date(+s+H);if(s<Date.now())return 'past';const x=busy.filter(b=>new Date(b.s)<e&&new Date(b.e)>s);return x.some(b=>!b.pending)?'busy':x.length?'pend':'free'};
-const open=h=>['free','pend'].includes(hourState(h));
-function drawDays(){const t=ymd(Date.now());$('days').innerHTML=Array.from({length:42},(_,i)=>add(t,i)).map(d=>`<button type="button" data-d="${d}" aria-pressed="${d==day}">${d==t?'Nay':DN[dow(d)]}<b>${d.slice(8)}</b>th${+d.slice(5,7)}</button>`).join('')}
-function drawTape(){const f=document.activeElement?.dataset?.h;let h='';const E=(k,v)=>v*Math.sin((k+1)/58*Math.PI)**.6;for(let i=S.open;i<S.close;i++){const st=busyOk?hourState(i):'past',me=sel&&i>=sel[0]&&i<sel[1];
-  const v=me?1:st=='busy'?.9:st=='pend'?.4:0,w=v?'M0 18'+Array.from({length:57},(_,k)=>{const q=Math.abs(Math.sin(i*12.9+k*78.2+dow(day)))**.7;return `L${(k+1)*3.4+q*2} ${(18+(k%2?1:-1)*E(k,2+q*16)*v).toFixed(1)}`}).join('')+'L200 18':'';
-  h+=`<button type="button" data-h="${i}" class="${me?'sel':st=='pend'?'pend':st=='free'?'':'off'}" aria-pressed="${!!me}" ${st=='past'||st=='busy'?'disabled':''}><span>${p2(i)}:00</span><span class="wave" aria-hidden="true">${w?`<svg viewBox="0 0 200 36" preserveAspectRatio="none"><path d="${w}"/></svg>`:''}</span><span class="st">${!busyOk?'…':me?'Đã chọn':{busy:'Kín',pend:'Chờ duyệt',past:'Đã qua',free:'Trống'}[st]}</span></button>`}
-  $('tape').innerHTML=h;if(f)$('tape').querySelector(`[data-h="${f}"]`)?.focus();sum()}
-function sum(){const v=S.services.find(x=>x.id==$('f-service').value),n=sel?sel[1]-sel[0]:0;$('sum').textContent=sel?`${dd(day)}, ${p2(sel[0])}:00 đến ${p2(sel[1])}:00`:'Chưa chọn giờ';
-  if(!v)return;const byH=v.unit=='giờ';$('qtyl').hidden=byH;$('qtyn').textContent='Số '+v.unit;const q=byH?n:+$('f-qty').value||1;
-  $('est').textContent=!v.price?'Giá: phòng thu báo khi xác nhận.':q?`Tạm tính: ${q} ${v.unit} × ${vnd(v.price)} = ${vnd(q*v.price)}`:`${vnd(v.price)} / ${v.unit}`}
-async function loadBusy(){const n=++bseq,d=day;busyOk=false;busy=[];drawTape();try{const r=await api.busy(at(d,'00:00').toISOString(),at(add(d,1),'00:00').toISOString());if(n!=bseq)return;busy=r;busyOk=true;if($('reqerr').dataset.n){$('reqerr').textContent='';delete $('reqerr').dataset.n}
-  if(sel)for(let i=sel[0];i<sel[1];i++)if(!open(i)){sel=null;break}drawTape()}catch(e){if(n==bseq){$('reqerr').textContent='Chưa tải được giờ trống. '+say(e);$('reqerr').dataset.n=1}}}
-function fillPub(){const s=$('f-service').value,e=$('f-eng').value;$('f-service').innerHTML=S.services.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}${MONEY&&v.price?` (${vnd(v.price)}/${esc(v.unit)})`:''}</option>`).join('');$('f-eng').innerHTML='<option value="">Ai cũng được</option>'+S.engineers.map(x=>`<option>${esc(x)}</option>`).join('');if(s)$('f-service').value=s;if(e)$('f-eng').value=e;if(!$('f-service').value)$('f-service').selectedIndex=0;if($('f-eng').selectedIndex<0)$('f-eng').selectedIndex=0;$('cinfo').textContent=S.info}
+const LAST=55;let wk0=ymd(Date.now()),day=wk0,sel=null,busy=[],busyOk=false,bseq=0;
+const F=['name','contact','service','qty','eng','song','note'],RH=52;
+const hourState=(d,h)=>{const s=at(d,p2(h)+':00'),e=new Date(+s+H);if(s<Date.now())return 'past';const x=busy.filter(b=>new Date(b.s)<e&&new Date(b.e)>s);return x.some(b=>!b.pending)?'busy':x.length?'pend':'free'};
+const open=(d,h)=>['free','pend'].includes(hourState(d,h)),hours=()=>Array.from({length:S.close-S.open},(_,i)=>S.open+i);
+function drawCal(){const t=ymd(Date.now()),ds=Array.from({length:7},(_,i)=>add(wk0,i)),a=document.activeElement?.dataset,foc=a?.h&&a.d?[a.d,a.h]:0;
+  $('wk').textContent=dm(ds[0])+' đến '+dm(ds[6])+'/'+ds[6].slice(0,4);$('w-prev').disabled=wk0<=t;$('w-next').disabled=add(wk0,7)>add(t,LAST);$('w-date').min=t;$('w-date').max=add(t,LAST);
+  const top=m=>(m/60-S.open)*RH;
+  $('cal').innerHTML=`<div class="g"><div class="t h"></div>${ds.map(d=>{const n=hours().filter(h=>open(d,h)).length;return `<div class="h ${d==t?'now':''} ${busyOk&&!n?'full':''}">${d==t?'Hôm nay':DN[dow(d)]}<b>${dm(d)}</b>${!busyOk?'…':n?'trống '+n+' giờ':'hết chỗ'}</div>`}).join('')}
+  <div class="t">${hours().map(h=>`<div>${p2(h)}:00</div>`).join('')}</div>${ds.map(d=>{const me=sel&&day==d;return `<div class="d" style="height:${hours().length*RH}px">${hours().map(h=>{const st=busyOk?hourState(d,h):'past',on=me&&h>=sel[0]&&h<sel[1];return `<button type="button" class="c ${st=='pend'?'p':''}" data-d="${d}" data-h="${h}" style="top:${(h-S.open)*RH}px" ${st=='past'||st=='busy'?'disabled':''} aria-pressed="${!!on}" aria-label="${dd(d)} ${p2(h)}:00 ${{past:'không đặt được',busy:'kín',pend:'chờ duyệt',free:'trống'}[st]}">${st=='pend'?'Chờ duyệt':st=='free'?'Trống':''}</button>`}).join('')}${busy.map((b,i)=>{if(b.pending)return '';const D=ymd(b.s)==d,m0=D?mins(b.s):0,m1=Math.min(D?mins(b.s)+(new Date(b.e)-new Date(b.s))/6e4:ymd(b.e)==d?mins(b.e):0,S.close*60),x=Math.max(m0,S.open*60);return m1>x&&(D||ymd(b.e)==d)?`<button type="button" class="bk" data-b="${i}" style="top:${top(x)+1}px;height:${(m1-x)/60*RH-3}px"><b>${esc(b.name||'Kín')}</b>${esc(b.purpose||'')}</button>`:''}).join('')}${me?`<div class="me" style="top:${(sel[0]-S.open)*RH+1}px;height:${(sel[1]-sel[0])*RH-3}px"><b>${sel[0]}h đến ${sel[1]}h</b></div>`:''}</div>`}).join('')}</div>`;
+  if(foc)$('cal').querySelector(`[data-d="${foc[0]}"][data-h="${foc[1]}"]`)?.focus({preventScroll:true});sum()}
+function sum(){const v=S.services.find(x=>x.id==$('f-service').value),w=sel?`${dd(day)}, ${p2(sel[0])}:00 đến ${p2(sel[1])}:00`:'';$('sum').textContent=w||'Chưa chọn giờ';$('pickt').textContent=w;$('pick').hidden=!sel;
+  if(v){$('qtyl').hidden=v.unit=='giờ';$('qtyn').textContent='Số '+v.unit}}
+async function loadBusy(){const n=++bseq,d=wk0;busyOk=false;busy=[];drawCal();try{const r=await api.busy(at(d,'00:00').toISOString(),at(add(d,7),'00:00').toISOString());if(n!=bseq)return;busy=r;busyOk=true;if($('reqerr').dataset.n){$('reqerr').textContent='';delete $('reqerr').dataset.n}
+  if(sel&&day>=wk0&&day<=add(wk0,6))for(let i=sel[0];i<sel[1];i++)if(!open(day,i)){sel=null;break}drawCal()}catch(e){if(n==bseq){$('wk').textContent='Chưa tải được lịch';$('reqerr').textContent='Chưa tải được giờ trống. '+say(e);$('reqerr').dataset.n=1;toast('Chưa tải được giờ trống. '+say(e))}}}
+function goWk(d){const t=ymd(Date.now()),m=add(t,LAST);wk0=d<t?t:d>m?m:d;$('cal').scrollLeft=0;loadBusy()}
+function fillPub(){const s=$('f-service').value;$('f-service').innerHTML=S.services.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('');if(s)$('f-service').value=s;if($('f-service').selectedIndex<0)$('f-service').selectedIndex=0;$('cinfo').textContent=S.info}
 const saveDraft=()=>ls.set('req',Object.fromEntries(F.map(k=>[k,$('f-'+k).value])));
 $('logo').onclick=()=>$('logo').classList.toggle('back');
-$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.d;sel=null;$('days').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));loadBusy()};
-$('tape').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const h=+b.dataset.h;if(sel&&sel[1]-sel[0]==1&&h!=sel[0]){const a=Math.min(h,sel[0]),z=Math.max(h,sel[0]);let ok=true;for(let i=a;i<=z;i++)ok&&=open(i);sel=ok?[a,z+1]:[h,h+1];if(!ok)toast('Ở giữa có giờ đã kín, chọn lại từ giờ này nhé')}else sel=sel&&sel[1]-sel[0]==1?null:[h,h+1];drawTape()};
+$('w-prev').onclick=()=>goWk(add(wk0,-7));$('w-next').onclick=()=>goWk(add(wk0,7));$('w-now').onclick=()=>goWk(ymd(Date.now()));$('w-date').onchange=e=>{if(e.target.value)goWk(e.target.value)};
+$('pickb').onclick=()=>{$('sent').hidden=true;$('req').hidden=false;$('book').scrollIntoView({block:'start',behavior:'smooth'});if(!$('f-name').value)$('f-name').focus({preventScroll:true})};
+$('cal').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.b){const x=busy[b.dataset.b];return toast([x.name||'Kín',x.purpose,`${hm(x.s)} đến ${hm(x.e)}`].filter(Boolean).join(' · '))}
+  const h=+b.dataset.h,d=b.dataset.d;if(sel&&day==d&&sel[1]-sel[0]==1&&h!=sel[0]){const a=Math.min(h,sel[0]),z=Math.max(h,sel[0]);let ok=true;for(let i=a;i<=z;i++)ok&&=open(d,i);sel=ok?[a,z+1]:[h,h+1];if(!ok)toast('Ở giữa có giờ đã kín, chọn lại từ giờ này nhé')}else sel=sel&&day==d&&sel[1]-sel[0]==1?null:[h,h+1];day=d;drawCal()};
 $('req').oninput=()=>{saveDraft();sum()};
-$('req').onsubmit=async e=>{e.preventDefault();const E=$('reqerr');E.textContent='';if(!sel){E.textContent='Chọn giờ trên bảng trước đã nhé.';$('tape').scrollIntoView({block:'center'});return}
+$('req').onsubmit=async e=>{e.preventDefault();const E=$('reqerr');E.textContent='';if(!sel){E.textContent='Chọn giờ trên bảng trước đã nhé.';$('cal').scrollIntoView({block:'center'});return}
   const v=k=>$('f-'+k).value.trim(),o={start_at:at(day,p2(sel[0])+':00').toISOString(),end_at:at(day,p2(sel[1])+':00').toISOString(),name:v('name'),contact:v('contact'),service:v('service'),qty:+v('qty')||1,engineer:v('eng'),song:v('song'),note:v('note')},when=$('sum').textContent;
   if(!o.name){E.textContent=MSG.THIEU_TIN;return}$('sendb').disabled=true;$('sendb').textContent='Đang gửi…';
   try{const c=await api.request(o);ls.set('code',c);$('l-code').value=c;$('f-song').value=$('f-note').value='';saveDraft();sel=null;
@@ -314,10 +351,10 @@ const all=new Map();let okd='',tab='lich',wk=ymd(Date.now()),since=add(wk,-180),
 const isAdm=()=>location.hash=='#quan-ly',rows=()=>[...all.values()].sort((a,b)=>new Date(a.start_at)-new Date(b.start_at)),act=()=>rows().filter(b=>!b.deleted_at),total=b=>(b.items||[]).reduce((s,i)=>s+i.qty*i.price,0),owe=b=>total(b)-b.deposit-b.paid;
 const pend=()=>act().filter(b=>b.status=='pending'),price=b=>b.status=='confirmed'||b.status=='done';
 const take=l=>{for(const b of l){all.set(b.id,b);if(b.updated_at>lastSync)lastSync=b.updated_at}};
-async function full(){take(await api.list('start_at=gte.'+encodeURIComponent(at(since,'00:00').toISOString())))}
-async function sync(){if(!isAdm()||document.hidden||(LIVE&&!ses))return;try{if(lastSync)take(await api.list('updated_at=gte.'+encodeURIComponent(new Date(Date.parse(lastSync)-6e4).toISOString())));else await full();$('neterr').textContent='';drawTabs();if(tab=='lich'||tab=='cho')drawView();if(tab=='tien')drawList()}catch(e){$('neterr').textContent='Chưa cập nhật được lịch mới. '+say(e)}}
-function drawTabs(){const n=pend().length;$('tabs').innerHTML=[['lich','Lịch'],['cho','Chờ duyệt'+(n?` (${n})`:'')],['tien',MONEY?'Tiền':'Danh sách'],['cai','Cài đặt'],...(LIVE?[]:[['noi','Kết nối']])].map(([k,t])=>`<button data-t="${k}" aria-pressed="${k==tab}">${t}</button>`).join('')+(LIVE?'<button data-t="out">Đăng xuất</button>':'')}
-$('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;if(t=='out')return logout();tab=t;okd='';drawTabs();drawView()};
+async function full(){if(LIVE){prices=await api.prices()||null;applyPrices();if(tab=='cai')drawView()}take(await api.list('start_at=gte.'+encodeURIComponent(at(since,'00:00').toISOString())))}
+async function sync(){if(!isAdm()||document.hidden||(LIVE&&!ses))return;try{if(lastSync)take(await api.list('updated_at=gte.'+encodeURIComponent(new Date(Date.parse(lastSync)-6e4).toISOString())));else await full();$('neterr').textContent='';drawTabs();if(tab=='lich'||tab=='cho')drawView();if(tab=='tien'||tab=='ds')drawList()}catch(e){$('neterr').textContent='Chưa cập nhật được lịch mới. '+say(e)}}
+function drawTabs(){const n=pend().length;$('tabs').innerHTML=[['lich','Lịch'],['cho','Chờ duyệt'+(n?` (${n})`:'')],['ds','Danh sách'],['tien','Tiền'],['cai','Cài đặt'],...(LIVE?[]:[['noi','Kết nối']])].map(([k,t])=>`<button data-t="${k}" aria-pressed="${k==tab}">${t}</button>`).join('')+(LIVE?'<button data-t="out">Đăng xuất</button>':'')}
+$('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;if(t=='out')return logout();tab=t;okd='';if(t!='tien'&&filt=='owe')filt='all';drawTabs();drawView()};
 const line=b=>`${dd(ymd(b.start_at))}, ${hm(b.start_at)} đến ${hm(b.end_at)}`,what=b=>(b.items||[]).map(i=>`${i.name} (${i.qty} ${i.unit})`).join(', ');
 const views={
  lich(){const n=wide?7:1,start=wide?add(wk,-((dow(wk)+6)%7)):wk,ds=Array.from({length:n},(_,i)=>add(start,i)),t=ymd(Date.now()),ac=act().filter(b=>b.status!='cancelled');
@@ -325,21 +362,22 @@ const views={
   return `<div class="bar"><h2>${wide?dm(ds[0])+' đến '+dm(ds[6]):dd(wk)}</h2><div class="row"><button data-go="-${n}" aria-label="Lùi">←</button><button data-go="0">Hôm nay</button><button data-go="${n}" aria-label="Tiến">→</button><button class="hot" data-new="1">Thêm lịch</button><button data-new="2">Khoá giờ</button></div></div>
   <div class="cal" style="grid-template-columns:48px repeat(${n},minmax(0,1fr))"><span></span>${ds.map(d=>`<button class="hd ${d==t?'now':''}" data-new="1" data-day="${d}" aria-label="Thêm lịch ${dd(d)}">${dd(d)}</button>`).join('')}
   <div class="hrs">${Array.from({length:hi-lo},(_,i)=>`<div>${p2(lo+i)}:00</div>`).join('')}</div>${ds.map(d=>`<div class="col" data-col="${d}" data-lo="${lo}" style="height:${(hi-lo)*48}px">${ac.filter(b=>ymd(b.start_at)==d).map(b=>{const a=mins(b.start_at),l=Math.min((new Date(b.end_at)-new Date(b.start_at))/6e4,1440-a);return `<button class="ev ${b.status}" data-id="${esc(b.id)}" style="top:${(a-lo*60)*.8}px;height:${l*.8-2}px"><b>${esc(b.name)}</b>${hm(b.start_at)} ${esc(b.song||b.items?.[0]?.name||'')}${b.engineer?'<span>'+esc(b.engineer)+'</span>':''}</button>`}).join('')}</div>`).join('')}</div><p class="small" style="margin-top:12px">Chạm chỗ trống để thêm lịch. Đen: đã chốt. Nét đứt: chờ duyệt. Gạch chéo: đã xong.</p>`},
- cho(){const p=pend();return `${okd&&all.has(okd)?`<div class="card ok"><h3>Đã duyệt ${esc(all.get(okd).name)}</h3><p>${line(all.get(okd))}</p><div class="row"><button class="go" data-msg="${esc(okd)}">Copy tin nhắn cho khách</button><button data-id="${esc(okd)}">Xem, sửa</button></div></div>`:''}<h2 style="margin-bottom:18px">${p.length?p.length+' yêu cầu đang chờ':'Không có ai đang chờ'}</h2>`+p.map(b=>{const c=act().find(x=>blocks(x)&&hit(x,b.start_at,b.end_at)),o=p.filter(x=>x!=b&&hit(x,b.start_at,b.end_at));return `<div class="card"><h3>${esc(b.name)}</h3><p><b>${line(b)}</b></p><p>${esc(b.contact)}${b.engineer?' · muốn '+esc(b.engineer):''}<br>${esc(what(b))}${b.song?' · '+esc(b.song):''}${MONEY?' · '+vnd(total(b)):''}</p>${b.note?`<p>${esc(b.note)}</p>`:''}${c?`<p><span class="owe">Trùng với ${esc(c.name)} đã chốt</span></p>`:o.length?`<p><span class="owe">Cùng giờ với ${o.map(x=>esc(x.name)).join(', ')}</span></p>`:''}<div class="row"><button class="go" data-st="confirmed" data-id="${esc(b.id)}" ${c?'disabled':''}>Duyệt</button><button data-id="${esc(b.id)}">Xem, sửa</button><button data-st="cancelled" data-id="${esc(b.id)}">Từ chối</button></div></div>`}).join('')},
- tien:()=>`<div class="figs" id="figs"></div><div class="two" style="margin-bottom:14px"><label>Tháng<input type="month" id="mo" value="${mon}"></label><label>Lọc<select id="fi">${[['all','Tất cả'],...(MONEY?[['owe','Còn nợ (mọi tháng)']]:[]),['cancelled','Đã huỷ'],['trash','Thùng rác']].map(([k,t])=>`<option value="${k}" ${k==filt?'selected':''}>${t}</option>`).join('')}</select></label><label>Tìm tên, bài, số điện thoại<input id="qs" value="${esc(q)}"></label></div><div id="list"></div><div class="row" style="margin-top:16px"><button id="csv">Copy bảng này để dán vào Sheets</button>${LIVE?'<button id="older">Tải thêm lịch cũ</button>':''}</div>${LIVE?`<p class="small" style="margin-top:8px">Đang có lịch từ ${dm(since)}/${since.slice(0,4)}.</p>`:''}`,
- cai(){const d=ls.get('set')||S;return `<form id="setf" style="max-width:760px"><h2>Cài đặt</h2>${ls.get('set')?'<p class="err">Đang mở bản sửa dở chưa lưu.</p>':''}<h3>Loại việc</h3><p class="small money">Giá 0 thì khách thấy "phòng thu báo khi xác nhận". Đổi giá không ảnh hưởng lịch cũ.</p><div id="svs">${d.services.map(sv).join('')}</div><div><button type="button" id="addsv">Thêm loại việc</button></div><h3>Kỹ thuật viên / producer</h3><label>Mỗi người một dòng<textarea id="s-eng">${esc(d.engineers.join('\n'))}</textarea></label><div class="two"><label>Mở cửa (giờ)<input id="s-open" type="number" min="0" max="22" value="${d.open}"></label><label>Đóng cửa (giờ)<input id="s-close" type="number" min="1" max="23" value="${d.close}"></label></div><label>Thông tin cho khách xem (địa chỉ, Zalo)<textarea id="s-info">${esc(d.info)}</textarea></label><p class="err" id="serr" role="alert"></p><div class="row"><button class="go">Lưu cài đặt</button>${ls.get('set')?'<button type="button" id="dropset">Bỏ bản sửa dở</button>':''}</div>${LIVE?'<details><summary>Cài app lên máy</summary><div>'+HOW+'</div></details>':''}</form>`},
+ cho(){const p=pend();return `${okd&&all.has(okd)?`<div class="card ok"><h3>Đã duyệt ${esc(all.get(okd).name)}</h3><p>${line(all.get(okd))}</p><div class="row"><button class="go" data-msg="${esc(okd)}">Copy tin nhắn cho khách</button><button data-id="${esc(okd)}">Xem, sửa</button></div></div>`:''}<h2 style="margin-bottom:18px">${p.length?p.length+' yêu cầu đang chờ':'Không có ai đang chờ'}</h2>`+p.map(b=>{const c=act().find(x=>blocks(x)&&hit(x,b.start_at,b.end_at)),o=p.filter(x=>x!=b&&hit(x,b.start_at,b.end_at));return `<div class="card"><h3>${esc(b.name)}</h3><p><b>${line(b)}</b></p><p>${esc(b.contact)}${b.engineer?' · muốn '+esc(b.engineer):''}<br>${esc(what(b))}${b.song?' · '+esc(b.song):''}</p>${b.note?`<p>${esc(b.note)}</p>`:''}${c?`<p><span class="owe">Trùng với ${esc(c.name)} đã chốt</span></p>`:o.length?`<p><span class="owe">Cùng giờ với ${o.map(x=>esc(x.name)).join(', ')}</span></p>`:''}<div class="row"><button class="go" data-st="confirmed" data-id="${esc(b.id)}" ${c?'disabled':''}>Duyệt</button><button data-id="${esc(b.id)}">Xem, sửa</button><button data-st="cancelled" data-id="${esc(b.id)}">Từ chối</button></div></div>`}).join('')},
+ ds:()=>views.tien(),
+ tien:()=>`${tab=='tien'?'<p class="small" style="margin-bottom:18px">Chỉ tài khoản quản lý xem được phần này.</p>':''}<div class="figs" id="figs"></div><div class="two" style="margin-bottom:14px"><label>Tháng<input type="month" id="mo" value="${mon}"></label><label>Lọc<select id="fi">${[['all','Tất cả'],...(tab=='tien'?[['owe','Còn nợ (mọi tháng)']]:[]),['cancelled','Đã huỷ'],['trash','Thùng rác']].map(([k,t])=>`<option value="${k}" ${k==filt?'selected':''}>${t}</option>`).join('')}</select></label><label>Tìm tên, bài, số điện thoại<input id="qs" value="${esc(q)}"></label></div><div id="list"></div><div class="row" style="margin-top:16px"><button id="csv">Copy bảng này để dán vào Sheets</button>${LIVE?'<button id="older">Tải thêm lịch cũ</button>':''}</div>${LIVE?`<p class="small" style="margin-top:8px">Đang có lịch từ ${dm(since)}/${since.slice(0,4)}.</p>`:''}`,
+ cai(){const d=ls.get('set')||S;return `<form id="setf" style="max-width:760px"><h2>Cài đặt</h2>${ls.get('set')?'<p class="err">Đang mở bản sửa dở chưa lưu.</p>':''}<h3>Mục đích book và đơn giá</h3><p class="small">Khách chỉ thấy tên việc, không thấy giá. Đổi giá không ảnh hưởng lịch cũ.</p><div id="svs">${d.services.map(sv).join('')}</div><div><button type="button" id="addsv">Thêm loại việc</button></div><h3>Kỹ thuật viên / producer</h3><label>Mỗi người một dòng<textarea id="s-eng">${esc(d.engineers.join('\n'))}</textarea></label><div class="two"><label>Mở cửa (giờ)<input id="s-open" type="number" min="0" max="22" value="${d.open}"></label><label>Đóng cửa (giờ)<input id="s-close" type="number" min="1" max="23" value="${d.close}"></label></div><label>Thông tin cho khách xem (địa chỉ, Zalo)<textarea id="s-info">${esc(d.info)}</textarea></label><p class="err" id="serr" role="alert"></p><div class="row"><button class="go">Lưu cài đặt</button>${ls.get('set')?'<button type="button" id="dropset">Bỏ bản sửa dở</button>':''}</div>${LIVE?'<details><summary>Cài app lên máy</summary><div>'+HOW+'</div></details>':''}</form>`},
  noi:()=>`<div style="max-width:760px"><h2>Kết nối để dùng thật</h2><p style="margin:10px 0 18px">Lịch thật nằm trên Supabase (có gói miễn phí), app nằm trên GitHub Pages. Toàn bộ là copy và dán.</p><ol>
  <li>Tạo project mới ở <a href="https://supabase.com" style="color:inherit">supabase.com</a>. Vào Authentication, mục Users, tạo một user bằng email và mật khẩu cho phòng thu. Bật tự xác nhận email nếu được hỏi.</li>
  <li><label>Email vừa tạo<input id="c-mail" type="email" autocomplete="off"></label><div style="margin-top:8px"><button class="go" id="c-sql">Copy SQL</button></div>Dán vào SQL Editor rồi bấm Run. Kết quả phải hiện chữ XONG.</li>
  <li><label>Project URL<input id="c-url" placeholder="https://….supabase.co" autocomplete="off"></label><label style="margin-top:8px">Publishable key (hoặc anon key)<input id="c-key" autocomplete="off"></label>Bấm nút Connect ở đầu trang project là thấy cả hai; không thấy thì vào Settings, mục API Keys. Đừng lấy secret key hay service_role.</li>
  <li><button class="go" id="c-code">Copy mã app</button><br>Trên GitHub, tạo repo mới, thêm file tên index.html, dán vào rồi Commit. Vào Settings, mục Pages, chọn nhánh main. Vài phút sau có link gửi khách.</li><li><b>Cài lên máy.</b> Mở link vừa có:${HOW}</li></ol><p class="err" id="cerr" role="alert" style="margin-top:16px"></p></div>`};
 const sv=v=>`<div class="sv" data-id="${esc(v.id)}"><input aria-label="Tên việc" value="${esc(v.name)}" maxlength="80"><select aria-label="Tính theo">${UNITS.map(u=>`<option ${u==v.unit?'selected':''}>${u}</option>`).join('')}</select><input class="money" aria-label="Đơn giá" inputmode="numeric" value="${v.price}"><button type="button" data-rm aria-label="Bỏ dòng này">×</button></div>`;
-function drawView(){$('view').innerHTML=views[tab]();if(tab=='tien')drawList()}
+function drawView(){$('view').classList.toggle('nomoney',tab=='ds');$('view').innerHTML=views[tab]();if(tab=='tien'||tab=='ds')drawList()}
 const listed=()=>{const s=q.trim().toLowerCase();return rows().filter(b=>(filt=='trash'?b.deleted_at:!b.deleted_at&&(filt=='cancelled'?b.status=='cancelled':filt=='owe'?price(b)&&owe(b)>0:b.status!='cancelled'))&&(filt=='owe'||filt=='trash'||ymd(b.start_at).startsWith(mon))&&(!s||[b.name,b.song,b.contact,b.code,b.engineer].join(' ').toLowerCase().includes(s)))};
 function drawList(){if(!$('list'))return;const m=act().filter(b=>price(b)&&ymd(b.start_at).startsWith(mon)),sm=(l,f)=>l.reduce((s,b)=>s+f(b),0),hrs=sm(m,b=>(new Date(b.end_at)-new Date(b.start_at))/H);
   $('figs').innerHTML=[['Tổng tiền tháng '+ +mon.slice(5),vnd(sm(m,total))],['Đã thu (cọc và trả)',vnd(sm(m,b=>b.deposit+b.paid))],['Còn nợ, mọi tháng',vnd(sm(act().filter(b=>price(b)&&owe(b)>0),owe))],['Giờ dùng phòng tháng '+ +mon.slice(5),+hrs.toFixed(1)+' giờ']].map(([a,b])=>`<div class="${/^Giờ/.test(a)?'':'money'}">${a}<b>${b}</b></div>`).join('');
   $('list').innerHTML=listed().map(b=>`<button class="li" data-id="${esc(b.id)}"><span class="d">${dd(ymd(b.start_at))}<br>${hm(b.start_at)} đến ${hm(b.end_at)}</span><span><b>${esc(b.name)}</b> · ${ST[b.status]}<br>${esc(what(b))}${b.song?' · '+esc(b.song):''}${b.engineer?' · '+esc(b.engineer):''}</span><span class="m money">${vnd(total(b))}${price(b)&&owe(b)>0?`<br><span class="owe">nợ ${vnd(owe(b))}</span>`:''}</span></button>`).join('')||'<p>Không có lịch nào ở đây.</p>'}
-async function setSt(id,st,b0){const b=all.get(id);b0.disabled=true;try{take([await api.save({id,status:st},b.updated_at)]);if(st=='confirmed')okd=id;drawTabs();drawView();if(st=='confirmed')scrollTo(0,0);else toast(`Đã từ chối. Tìm lại trong mục ${MONEY?'Tiền':'Danh sách'}, lọc Đã huỷ`)}catch(e){toast(say(e));b0.disabled=false}}
+async function setSt(id,st,b0){const b=all.get(id);b0.disabled=true;try{take([await api.save({id,status:st},b.updated_at)]);if(st=='confirmed')okd=id;drawTabs();drawView();if(st=='confirmed')scrollTo(0,0);else toast(`Đã từ chối. Tìm lại trong mục Danh sách, lọc Đã huỷ`)}catch(e){toast(say(e));b0.disabled=false}}
 $('view').onclick=async e=>{const b=e.target.closest('button');
   if(!b){const c=e.target.closest('.col');if(c){const h=+c.dataset.lo+Math.floor((e.clientY-c.getBoundingClientRect().top)/48);fresh(c.dataset.col,h)}return}
   const d=b.dataset;if(d.go!=null){wk=d.go=='0'?ymd(Date.now()):add(wk,+d.go);drawView();if(LIVE&&wk<add(since,7)){since=add(wk,-90);try{await full();drawView()}catch(x){toast(say(x))}}return}
@@ -348,7 +386,7 @@ $('view').onclick=async e=>{const b=e.target.closest('button');
   if(b.id=='addsv'){$('svs').insertAdjacentHTML('beforeend',sv({id:'v'+rid().toLowerCase(),name:'',unit:'giờ',price:0}));$('svs').lastChild.querySelector('input').focus()}
   if(b.id=='dropset'){ls.del('set');drawView()}
   if(b.id=='older'){since=add(since,-365);b.disabled=true;try{await full()}catch(x){toast(say(x))}drawView()}
-  if(b.id=='csv'){const c=s=>/^[=+\-@]/.test(s=String(s??'').replace(/[\t\r\n]+/g,' '))?"'"+s:s;copy([['Ngày','Từ','Đến','Tên','Liên hệ','Việc','Bài','KTV','Trạng thái',...(MONEY?['Tổng','Cọc','Đã trả','Còn nợ']:[])],...listed().map(b=>[ymd(b.start_at),hm(b.start_at),hm(b.end_at),b.name,b.contact,what(b),b.song,b.engineer,ST[b.status],...(MONEY?[total(b),b.deposit,b.paid,Math.max(0,owe(b))]:[])])].map(r=>r.map(c).join('\t')).join('\n'))}
+  if(b.id=='csv'){const c=s=>/^[=+\-@]/.test(s=String(s??'').replace(/[\t\r\n]+/g,' '))?"'"+s:s;copy([['Ngày','Từ','Đến','Tên','Liên hệ','Việc','Bài','KTV','Trạng thái',...(tab=='tien'?['Tổng','Cọc','Đã trả','Còn nợ']:[])],...listed().map(b=>[ymd(b.start_at),hm(b.start_at),hm(b.end_at),b.name,b.contact,what(b),b.song,b.engineer,ST[b.status],...(tab=='tien'?[total(b),b.deposit,b.paid,Math.max(0,owe(b))]:[])])].map(r=>r.map(c).join('\t')).join('\n'))}
   if(b.id=='c-sql'){const m=$('c-mail').value.trim();$('cerr').textContent='';if(!/^[^\s@'"]+@[^\s@'"]+$/.test(m))return $('cerr').textContent='Điền đúng email ở bước 1 trước đã.';const j=JSON.stringify(S).replaceAll("'","''");copy($('sql').textContent.trim().replaceAll('__EMAIL__',()=>m).replace('__DATA__',()=>j))}
   if(b.id=='c-code'){const E=$('cerr'),k=$('c-key').value.trim(),u=$('c-url').value.trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'');E.textContent='';let role='';try{role=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch{}
     if(k.startsWith('sb_secret')||role=='service_role')return E.textContent='Đây là khoá bí mật, để lên web là ai cũng xem được hết dữ liệu. Lấy publishable key hoặc anon key nhé.';
@@ -362,16 +400,16 @@ $('view').addEventListener('submit',async e=>{e.preventDefault();const d=readSet
 
 /* ---- sửa một lịch; nháp chỉ xoá sau khi lưu xong ---- */
 let cur,busySave=false;
-const msg=(v,code)=>{const r=owe(v),x=v.items.map(i=>i.name).filter(Boolean).join(', ');return `Cisum ${v.status=='confirmed'?'xác nhận lịch của bạn':v.status=='pending'?'đã nhận yêu cầu của bạn, đang chờ xác nhận':v.status=='cancelled'?'báo lịch này không còn hiệu lực':'cảm ơn bạn đã ghé'}:\n${v.name}, ${dd(v.d)}, ${v.a} đến ${v.z}${x?'\nViệc: '+x:''}${v.song?'\nBài: '+v.song:''}${v.engineer?'\nPhụ trách: '+v.engineer:''}${MONEY&&v.status!='cancelled'&&total(v)?`\nTổng ${vnd(total(v))}, đã nhận ${vnd(v.deposit+v.paid)}, còn ${vnd(Math.max(0,r))}`:''}\nMã lịch: ${code}`};
+const msg=(v,code)=>{const r=owe(v),x=v.items.map(i=>i.name).filter(Boolean).join(', ');return `Cisum ${v.status=='confirmed'?'xác nhận lịch của bạn':v.status=='pending'?'đã nhận yêu cầu của bạn, đang chờ xác nhận':v.status=='cancelled'?'báo lịch này không còn hiệu lực':'cảm ơn bạn đã ghé'}:\n${v.name}, ${dd(v.d)}, ${v.a} đến ${v.z}${x?'\nViệc: '+x:''}${v.song?'\nBài: '+v.song:''}${v.engineer?'\nPhụ trách: '+v.engineer:''}\nMã lịch: ${code}`};
 function fresh(d,h,block){const a=h??S.open;edit({...blank(),start_at:at(d,p2(Math.min(a,22))+':00'),end_at:at(d,p2(Math.min(a+1,23))+':00'),name:block?'Khoá giờ':''})}
-const item=i=>`<div class="it"><label>Việc<input list="svl" value="${esc(i.name)}"></label><label>SL<input inputmode="decimal" value="${i.qty}"></label><label class="money">Đơn giá<input inputmode="numeric" value="${i.price}"></label><button type="button" data-rm aria-label="Bỏ dòng này">×</button><input type="hidden" value="${esc(i.unit)}"></div>`;
+const item=i=>`<div class="it"><label>Việc<input list="svl" value="${esc(i.name)}"></label><label>SL<input inputmode="decimal" value="${i.qty}"></label><label>Đơn giá<input inputmode="numeric" value="${i.price}"></label><button type="button" data-rm aria-label="Bỏ dòng này">×</button><input type="hidden" value="${esc(i.unit)}"></div>`;
 function edit(b){const key=b.id||'new',dr=ls.get('b-'+key),o=dr?.v||{...b,d:ymd(b.start_at),a:hm(b.start_at),z:hm(b.end_at)};cur={id:b.id,key,ver:dr?.ver||b.updated_at,b};const D0=$('dlg');
   D0.innerHTML=`<form id="bf"><div class="bar" style="margin:0"><h2 id="dt">${b.id?'Lịch '+esc(b.code):'Lịch mới'}</h2><button type="button" id="b-x">Đóng</button></div>${dr?'<div class="row"><span class="owe">Đang mở bản nháp chưa lưu</span><button type="button" id="b-drop">Bỏ bản nháp</button></div>':''}
   <div class="two"><label>Ngày<input id="b-d" type="date" value="${esc(o.d)}" required></label><label>Từ<input id="b-a" type="time" step="900" value="${esc(o.a)}" required></label><label>Đến<input id="b-z" type="time" step="900" value="${esc(o.z)}" required></label></div>
   <div class="two"><label>Khách<input id="b-name" maxlength="80" value="${esc(o.name)}" required></label><label>Liên hệ<input id="b-contact" maxlength="80" value="${esc(o.contact)}"></label><label>Trạng thái<select id="b-status">${Object.entries(ST).map(([k,t])=>`<option value="${k}" ${k==o.status?'selected':''}>${t}</option>`).join('')}</select></label><label>Phụ trách<input id="b-engineer" list="enl" value="${esc(o.engineer)}"></label></div>
   <label>Bài hát<input id="b-song" value="${esc(o.song)}"></label><details ${o.note||o.internal?'open':''}><summary>Ghi chú</summary><label>Ghi chú của khách<textarea id="b-note">${esc(o.note)}</textarea></label><label>Ghi chú nội bộ<textarea id="b-internal">${esc(o.internal)}</textarea></label></details>
-  <div><h3 class="money" style="margin-bottom:8px">Tiền</h3><div id="its">${o.items.map(item).join('')}</div><button type="button" id="b-add">Thêm việc</button></div>
-  <div class="two money"><label>Đã cọc<input id="b-deposit" inputmode="numeric" value="${o.deposit}"></label><label>Đã trả thêm<input id="b-paid" inputmode="numeric" value="${o.paid}"></label></div><p id="b-sum" class="money"></p>
+  <div><h3 style="margin-bottom:8px">Mục đích book và tiền</h3><p class="small" style="margin-bottom:8px">Tên việc hiện trên lịch chung khi đã chốt. Tiền chỉ quản lý thấy.</p><div id="its">${o.items.map(item).join('')}</div><button type="button" id="b-add">Thêm việc</button></div>
+  <div class="two"><label>Đã cọc<input id="b-deposit" inputmode="numeric" value="${o.deposit}"></label><label>Đã trả thêm<input id="b-paid" inputmode="numeric" value="${o.paid}"></label></div><p id="b-sum"></p>
   <p class="err" id="berr" role="alert"></p><div class="row"><button class="go" id="b-save">Lưu lịch</button>${b.id?`<button type="button" id="b-msg">Copy tin nhắn cho khách</button><button type="button" id="b-del">${b.deleted_at?'Khôi phục':'Xoá'}</button>`:''}</div></form>
   <datalist id="svl">${S.services.map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist><datalist id="enl">${S.engineers.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;bsum();if(!D0.open)D0.showModal();D0.scrollTop=0}
 const readB=()=>{const g=k=>$('b-'+k).value;return{d:g('d'),a:g('a'),z:g('z'),name:g('name'),contact:g('contact'),status:g('status'),engineer:g('engineer'),song:g('song'),note:g('note'),internal:g('internal'),deposit:num(g('deposit')),paid:num(g('paid')),items:[...$('its').children].map(r=>{const [n,k,p,u]=r.querySelectorAll('input');return{name:n.value,qty:qn(k.value),price:num(p.value),unit:u.value}})}};
@@ -399,7 +437,7 @@ async function route(){const a=isAdm();appTag();$('pub').hidden=a;$('adm').hidde
   if(!a){loadBusy();return}const inn=!LIVE||!!ses;$('login').hidden=inn;$('desk').hidden=!inn;if(!inn){lastSync='';return}drawTabs();drawView();await sync()}
 addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(!document.hidden)isAdm()?sync():sel||loadBusy()});setInterval(sync,6e4);
 addEventListener('resize',()=>{const w=innerWidth>=760;if(w!=wide){wide=w;if(isAdm()&&tab=='lich')drawView()}});
-$('demo').hidden=LIVE;drawDays();if(!LIVE)S=D.settings;fillPub();const rq=ls.get('req');if(rq)F.forEach(k=>{if(rq[k])$('f-'+k).value=rq[k]});$('l-code').value=ls.get('code','');if($('f-song').value||$('f-note').value||$('f-eng').value)$('more').open=true;
-if($('f-service').selectedIndex<0)$('f-service').selectedIndex=0;if($('f-eng').selectedIndex<0)$('f-eng').selectedIndex=0;
-route();if(LIVE)api.settings().then(d=>{if(d){S={...DEF,...d};fillPub();drawTape();if(isAdm()&&ses&&tab!='cai')drawView()}}).catch(()=>{$('reqerr').textContent='Chưa tải được bảng giá. Kiểm tra mạng rồi mở lại trang.'});
+$('demo').hidden=LIVE;if(!LIVE)S=D.settings;fillPub();const rq=ls.get('req');if(rq)F.forEach(k=>{if(rq[k])$('f-'+k).value=rq[k]});$('l-code').value=ls.get('code','');if($('f-song').value||$('f-note').value||$('f-eng').value)$('more').open=true;
+if($('f-service').selectedIndex<0)$('f-service').selectedIndex=0;
+route();if(LIVE)api.settings().then(d=>{if(d){S={...DEF,...d};applyPrices();fillPub();drawCal();if(isAdm()&&ses&&tab!='cai')drawView()}}).catch(()=>{$('reqerr').textContent='Chưa tải được cài đặt. Kiểm tra mạng rồi mở lại trang.'});
 }</script></body></html>
